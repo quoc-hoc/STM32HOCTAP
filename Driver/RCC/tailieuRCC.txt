@@ -1,0 +1,57 @@
+typedef struct {
+  volatile uint32_t CR;       // Offset 0x00
+  volatile uint32_t CFGR;     // Offset 0x04
+  volatile uint32_t CIR;      // Offset 0x08
+  volatile uint32_t APB2RSTR; // Offset 0x0C
+  volatile uint32_t APB1RSTR; // Offset 0x10
+  volatile uint32_t AHBENR;   // Offset 0x14
+  volatile uint32_t APB2ENR;  // Offset 0x18
+} RCC_TypeDef;
+
+thanh ghi RCC gồm 
+
+RCC->CR (Clock Control Register - Thanh ghi điều khiển xung nhịp)
+Là "bảng công tắc nguồn tổng" của toàn bộ hệ thống tạo xung.
+ Nó chịu trách nhiệm bật/tắt các bộ dao động chính (HSI, HSE, PLL) 
+ và giám sát xem các nguồn xung này đã ổn định hay chưa.
+
+RCC->CFRG (Clock Configuration Register - Thanh ghi cấu hình xung nhịp)
+chính là "Hộp số trung tâm".
+Nhiệm vụ của RCC_CFGR là chọn nguồn xung nhịp chính cho hệ thống (SYSCLK),
+ sau đó chia nhỏ hoặc nhân tần số lên để phân phối cho các đường bus 
+ AHB, APB1, APB2 và các ngoại vi đặc biệt.
+
+RCC->CIR (Clock Interrupt Register - Thanh ghi ngắt xung nhịp)
+chính là "Hệ thống còi báo động" của khối quản lý xung nhịp.
+Nhiệm vụ chính của RCC_CIR là quản lý và phát tín hiệu ngắt (Interrupt) 
+lên bộ điều khiển ngắt NVIC khi các bộ dao động (HSI, HSE, PLL...)
+ đã khởi động xong (Ready) hoặc khi hệ thống gặp sự cố về xung nhịp.
+
+RCC->APB2RSTR (APB2 Peripheral Reset Register - Thanh ghi Reset ngoại vi bus APB2)
+chính là "Nút bấm Reset nóng" dành riêng cho các ngoại vi đó.
+Thanh ghi này cho phép bạn chủ động đưa một ngoại vi cụ thể (như GPIO, ADC, USART1...) 
+ về trạng thái cấu hình mặc định ban đầu của nhà sản xuất bằng phần mềm, 
+ mà không cần phải khởi động lại (Reset) toàn bộ vi điều khiển.
+
+RCC_APB1RSTR (APB1 Peripheral Reset Register - Thanh ghi Reset ngoại vi bus APB1)
+là cặp song sinh với RCC_APB2RSTR. Tuy nhiên, nhiệm vụ của nó là quản lý nút "Reset nóng" cho tất cả các ngoại vi nằm trên đường bus tốc độ thấp APB1 (chạy tối đa 36 MHz).
+Ngoại vi bus APB1 chứa rất nhiều khối truyền thông và hệ thống cốt lõi 
+mà bạn đã học ở các bài trước như PWR, BKP, I2C, và các bộ Timer cơ bản (TIM2, TIM3...)
+. Do đó, làm chủ thanh ghi này là vũ khí cực kỳ quan trọng để xử lý các
+ lỗi phần cứng cứng đầu.
+
+RCC_AHBENR (AHB Peripheral Clock Enable Register - Thanh ghi cho phép xung nhịp ngoại vi bus AHB)
+chính là "Bảng công tắc nguồn cao tốc".
+Nhiệm vụ của thanh ghi này là cấp hoặc ngắt "nhịp tim" (Clock) 
+cho các ngoại vi kết nối trực tiếp vào đường bus tốc độ cao AHB 
+(Advanced High-performance Bus), 
+ví dụ như DMA, bộ tính toán CRC, bộ nhớ Flash và SRAM.
+
+RCC_APB2ENR (APB2 Peripheral Clock Enable Register - Thanh ghi cho phép xung nhịp ngoại vi bus APB2)
+chính là câu trả lời. Đây là "Bảng công tắc nguồn tốc độ cao" 
+mà bất kỳ lập trình viên Bare-metal nào cũng phải chạm vào đầu tiên khi muốn 
+chớp tắt LED, 
+đọc nút nhấn, hay truyền dữ liệu UART.
+
+RCC_APBAPB1ENR (APBAPB1 Peripheral Clock Enable Register - Thanh ghi cho phép xung nhịp ngoại vi bus APBAPB1)
+như APB2 nhưng chỉ chạy đc 36MHZ

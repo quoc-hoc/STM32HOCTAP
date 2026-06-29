@@ -1,0 +1,29 @@
+Toàn bộ ma trận bẻ ghi đường truyền được quản lý bởi cấu trúc thanh ghi của khối AFIO (Base Address: 0x4001 0000).
+
+1. Thanh ghi AFIO_MAPR (Register Offset: 0x04)
+Đây là trung tâm điều khiển chính. Mỗi ngoại vi sẽ sở hữu từ 1 đến 2 bit chốt chặng tại đây:
+
+Bit 2 (USART1_REMAP): Ghi 0 = No remap (PA9/PA10), Ghi 1 = Full remap (PB6/PB7).
+
+Bit 12 (I2C1_REMAP): Ghi 0 = No remap (PB6/PB7), Ghi 1 = Full remap (PB8/PB9).
+
+Bits [7:6] (TIM2_REMAP): Nhóm 2 bit cấu hình hộp số:
+
+00: No remap
+
+01: Partial remap 1
+
+10: Partial remap 2
+
+11: Full remap  
+
+GPIOx_CRL (Port Configuration Register Low).
+Port configuration register high (GPIOx_CRH)
+
+
+GPIOx_IDR (Port Input Data Register)
+
+Nếu như bạn dùng CRL/CRH để thiết lập mạch điện, dùng IDR để lắng nghe
+ điện áp đầu vào, thì GPIOx_ODR chính là "bảng lệnh" để CPU chủ động phát 
+ điện áp số ra thế giới bên ngoài (xuất 3.3V hoặc 0V).
+openocd -f interface/stlink.cfg -f target/stm32f1x.cfg -c "program STM32HOCTAP.elf verify reset exit"
