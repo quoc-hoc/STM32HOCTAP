@@ -7,8 +7,8 @@
 
 static void CAN1_GPIO_Init(void)
 {
-    RCC->APB2ENR |= (1 << 0);   // AFIO clock enable
-    RCC->APB2ENR |= (1 << 2);   // GPIOA clock enable
+    RCC->APB2ENR |= (1 << 0);   // cấp clock cho AFIO
+    RCC->APB2ENR |= (1 << 2);   // cấp clock cho GPIOA
 
     /*
        PA11 = CAN_RX input floating
@@ -17,8 +17,8 @@ static void CAN1_GPIO_Init(void)
        PA12 = CAN_TX alternate function push-pull 50MHz
        MODE12 = 11, CNF12 = 10 -> 0xB
     */
-    GPIOA->CRH &= ~(0xFF << 12);
-    GPIOA->CRH |=  (0x4 << 12) | (0xB << 16);
+    GPIOA->CRH &= ~(0xFF << 12); // Xóa các bit MODE11, CNF11, MODE12, CNF12
+    GPIOA->CRH |=  (0x4 << 12) | (0xB << 16); // Cấu hình PA11 và PA12
 }
 
 static void CAN1_Filter_Init(void)
