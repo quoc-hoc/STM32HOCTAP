@@ -1,46 +1,34 @@
-#include "RCC.h"
-#include "RTOS.h"
-#include "UART.h"
-#include "gpio.h"
+#include <stdint.h>
+#include "CAN.h"
 
-static void LED_PC13_Init(void) {
-  RCC->APB2ENR |= (1 << 4);
-
-  GPIOC->CRH &= ~(0xF << 20);
-  GPIOC->CRH |= (0x2 << 20);
+static void delay(volatile uint32_t t)
+{
+    while (t--) {
+    }
 }
 
-void Task_LED(void) {
-  while (1) {
-    GPIOC->ODR ^= (1 << 13);
+int main(void)
+{
+    uint8_t tx[8] = {0x11, 0x22, 0x33, 0x44, 0, 0, 0, 0};
+    uint8_t rx[8];
+    uint16_t id;
+    uint8_t len;
 
-    for (volatile uint32_t i = 0; i < 500000; i++)
-      ;
-  }
-}
+    CAN1_Init_Loopback_500K();
 
-void Task_UART(void) {
-  while (1) {
-    USART1_SendString("Hello Mini RTOS\r\n");
+    while (1) {
+        CAN1_Send_StdID(0x123, tx, 4);
 
-    for (volatile uint32_t i = 0; i < 500000; i++)
-      ;
-  }
-}
+        delay(500000);
 
-int main(void) {
-  RCC_SystemInit();
+        len = CAN1_Receive_FIFO0(&id, rx);
 
-  LED_PC13_Init();
-  USART1_Init();
-
-  RTOS_Init();
-
-  RTOS_CreateTask(Task_LED);
-  RTOS_CreateTask(Task_UART);
-
-  RTOS_Start();
-
-  while (1) {
-  }
+        if (len > 0) {
+            // id = 0x123
+            // rx[0] = 0x11
+            // rx[1] = 0x22
+            // rx[2] = 0x33
+            // rx[3] = 0x44
+        }
+    }
 }

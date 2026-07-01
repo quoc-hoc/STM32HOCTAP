@@ -2,6 +2,7 @@
 #include "DMA.h"
 #include "UART.h"
 #include <stdint.h>
+#include "RTOS.h"
 
 
 void USART1_IRQHandler(void) {
@@ -39,4 +40,9 @@ void DMA1_Channel4_IRQHandler(void) {
     DMA1_Channel4->CCR &= ~(1 << 0); // Disable DMA TX
     uart1_tx_busy = 0;
   }
+}
+void SysTick_Handler(void)
+{
+    RTOS_TickHandler();
+    RTOS_RequestContextSwitch();
 }

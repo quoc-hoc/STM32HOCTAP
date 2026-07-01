@@ -1,0 +1,120 @@
+#include <stdint.h>
+#include "RCC.h"
+#include "gpio.h"
+#include "UART.h"
+#include "DMA.h"
+#include "RTOS.h"
+
+#define LED0_PIN 0
+#define LED1_PIN 1
+#define LED2_PIN 2
+
+static volatile uint8_t led_blink_enable = 0;
+
+static void LED_PA0_PA1_PA2_Init(void)
+{
+    RCC->APB2ENR |= (1 << 2); // GPIOA clock
+
+    GPIOA->CRL &= ~((0xF << 0) | (0xF << 4) | (0xF << 8));
+
+    GPIOA->CRL |= (0x2 << 0); // PA0 output push-pull 2MHz
+    GPIOA->CRL |= (0x2 << 4); // PA1 output push-pull 2MHz
+    GPIOA->CRL |= (0x2 << 8); // PA2 output push-pull 2MHz
+
+    GPIOA->ODR &= ~((1 << LED0_PIN) | (1 << LED1_PIN) | (1 << LED2_PIN));
+}
+
+static void LED_All_Toggle(void)
+{
+    GPIOA->ODR ^= (1 << LED0_PIN);
+    GPIOA->ODR ^= (1 << LED1_PIN);
+    GPIOA->ODR ^= (1 << LED2_PIN);
+}
+
+static void LED_All_Off(void)
+{
+    GPIOA->ODR &= ~((1 << LED0_PIN) | (1 << LED1_PIN) | (1 << LED2_PIN));
+}
+
+static uint8_t UART_Frame_Is_LED_ON(void)
+{
+    if (uart1_rx_len < 6)
+    {
+        return 0;
+    }
+
+    if (uart1_rx_frame[0] == 'L' &&
+        uart1_rx_frame[1] == 'E' &&
+        uart1_rx_frame[2] == 'D' &&
+        uart1_rx_frame[3] == '_' &&
+        uart1_rx_frame[4] == 'O' &&
+        uart1_rx_frame[5] == 'N')
+    {
+        return 1;
+    }
+
+    return 0;
+}
+
+void Task_LED(void)
+{
+    while (1)
+    {
+        if (led_blink_enable)
+        {
+            LED_All_Toggle();
+            RTOS_Delay(300);
+        }
+        else
+        {
+            LED_All_Off();
+            RTOS_Delay(50);
+        }
+    }
+}
+
+void Task_UART(void)
+{
+    USART1_SendString("Send command: LED_ON\r\n");
+
+    while (1)
+    {
+        if (uart1_rx_done)
+        {
+            uart1_rx_done = 0;
+
+            if (UART_Frame_Is_LED_ON())
+            {
+                led_blink_enable = 1;
+                USART1_SendString("OK: LED blinking started\r\n");
+            }
+            else
+            {
+                USART1_SendString("Unknown command\r\n");
+            }
+        }
+
+        RTOS_Delay(10);
+    }
+}
+
+int main(void)
+{
+    RCC_SystemInit();
+
+    LED_PA0_PA1_PA2_Init();
+
+    USART1_Init();
+    DMA1_USART1_RX_Init();
+
+    RTOS_Init();
+
+    RTOS_CreateTask(Task_LED, 1);
+    RTOS_CreateTask(Task_UART, 2);
+
+    RTOS_Start();
+
+    while (1)
+    {
+    }
+}

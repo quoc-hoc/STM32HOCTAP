@@ -23,6 +23,7 @@ void GPIO_ControlClock(GPIO_RegTypeDef *GPIOx, bool state) {
     bit_pos = 8;
   else
     return;
+    
 
   if (state)
     RCC_APB2ENR |= (1U << bit_pos);

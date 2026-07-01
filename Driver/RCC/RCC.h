@@ -11,6 +11,8 @@ typedef struct {
   volatile uint32_t APB1RSTR; // Offset 0x10
   volatile uint32_t AHBENR;   // Offset 0x14
   volatile uint32_t APB2ENR;  // Offset 0x18
+  volatile uint32_t APB1ENR;  // Offset 0x1C
+  volatile uint32_t BDCR;     // Offset 0x20
 } RCC_TypeDef;
 
 // Ánh xạ địa chỉ gốc của khối RCC
